@@ -29,6 +29,7 @@ jobs:
   docker:
     runs-on: self-hosted
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    environment: prod
 
     steps:
       - name: Clone the code
