@@ -1,0 +1,51 @@
+name: Complete CI pipeline
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  sonar:
+    runs-on: self-hosted
+    if: github.event_name == 'pull_request'
+
+    steps:
+      - name: Clone the code
+        uses: actions/checkout@v7
+
+      - name: Run Sonarqube anaysis
+        uses: SonarSource/sonarqube-scan-action@v8
+        with:
+          args: >
+            -Dsonar.projectKey=NodeApplication
+            -Dsonar.sources=.
+            -Dsonar.host.url=${{ vars.SONAR_URL }}
+            -Dsonar.token=${{ secrets.SONAR_TOKEN }}
+            -Dsonar.qualitygate.wait=true
+
+  docker:
+    runs-on: self-hosted
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+
+    steps:
+      - name: Clone the code
+        uses: actions/checkout@v7
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_PASSWORD }}
+
+      - name: Build Docker Image
+        run:  docker build -f Dockerfile.distroless -t distroless .
+
+      - name: Tag and Push Docker image
+        run: |
+          SHA=${GITHUB_SHA::7}
+          docker tag distroless ${{ vars.DOCKERHUB_USERNAME }}/nodeapp9:$SHA
+          docker push ${{ vars.DOCKERHUB_USERNAME }}/nodeapp9:$SHA
+    
