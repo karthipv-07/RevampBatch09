@@ -17,6 +17,10 @@ app.get('/', (req,res) => {
 	res.send("Hello from " + APP);
 });
 
+app.get('/gha', (req,res) => {
+	res.send("Hello from GHA check");
+});
+
 app.get('/health', (req,res) => {
 	log("Health check called");
 	res.status(200).json({
