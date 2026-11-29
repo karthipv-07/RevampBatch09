@@ -33,4 +33,4 @@ runs:
       run: |
         SHA=${GITHUB_SHA::7}
         docker tag distroless ${{ inputs.username }}/${{ inputs.dockerhubreponame }}:$SHA
-        docker push ${{ vars.DOCKERHUB_USERNAME }}/${{ inputs.dockerhubreponame }}:$SHA
+        docker push ${{ inputs.username }}/${{ inputs.dockerhubreponame }}:$SHA
